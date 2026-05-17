@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptoTrade Pro — Advanced Trading Platform</title>
+    <meta name="description" content="Professional crypto trading platform with advanced charting and trade setups">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <nav id="main-nav" class="top-nav">
+        <div class="nav-left">
+            <div class="logo" id="logo">
+                <span class="logo-icon">◈</span>
+                <span class="logo-text">CryptoTrade<span class="logo-pro">PRO</span></span>
+            </div>
+            <div class="nav-links">
+                <a href="#" class="nav-link active" id="nav-trade">Trade</a>
+                <a href="#" class="nav-link" id="nav-markets">Markets</a>
+                <a href="#" class="nav-link" id="nav-futures">Futures</a>
+                <a href="#" class="nav-link" id="nav-earn">Earn</a>
+            </div>
+        </div>
+        <div class="nav-right">
+            <div class="market-ticker" id="market-ticker">
+                <div class="ticker-item">
+                    <span class="ticker-symbol">BTC/USDT</span>
+                    <span class="ticker-price positive" id="btc-ticker">$67,842.50</span>
+                    <span class="ticker-change positive">+2.34%</span>
+                </div>
+                <div class="ticker-item">
+                    <span class="ticker-symbol">ETH/USDT</span>
+                    <span class="ticker-price positive" id="eth-ticker">$3,456.78</span>
+                    <span class="ticker-change positive">+1.87%</span>
+                </div>
+                <div class="ticker-item">
+                    <span class="ticker-symbol">SOL/USDT</span>
+                    <span class="ticker-price negative" id="sol-ticker">$178.42</span>
+                    <span class="ticker-change negative">-0.65%</span>
+                </div>
+            </div>
+            <div class="nav-actions" style="position: relative;">
+                <span class="ws-status connecting" id="ws-status">⏳ CONNECTING</span>
+                <button class="btn-notification" id="btn-notifications" title="Notifications">
+                    <span class="notif-icon">🔔</span>
+                    <span class="notif-badge" id="notif-badge">3</span>
+                </button>
+
+                <!-- Notification Dropdown -->
+                <div class="notif-dropdown hidden" id="notifications-dropdown">
+                    <div class="notif-dropdown-header">
+                        <h3>Notifications</h3>
+                        <button id="btn-clear-notifications" class="btn-text-action">Mark all as read</button>
+                    </div>
+                    <div class="notif-dropdown-list" id="notifications-list">
+                        <!-- Dynamic items will go here -->
+                    </div>
+                </div>
+
+                <div class="user-avatar" id="user-avatar" title="Account">
+                    <span>JT</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Left Panel: Chart + Trade Form -->
+        <div class="left-panel">
+            <!-- Trading Pair Header -->
+            <div class="pair-header" id="pair-header">
+                <div class="pair-info">
+                    <div class="pair-icon" id="pair-icon">₿</div>
+                    <div class="pair-details">
+                        <h1 id="pair-name" class="pair-name">BTC / USDT</h1>
+                        <span class="pair-fullname">Bitcoin / TetherUS</span>
+                    </div>
+                    <div class="pair-price-block">
+                        <span class="current-price" id="current-price">$67,842.50</span>
+                        <span class="price-change positive" id="price-change">+$1,552.30 (+2.34%)</span>
+                    </div>
+                </div>
+                <div class="pair-stats">
+                    <div class="stat">
+                        <span class="stat-label">24h High</span>
+                        <span class="stat-value" id="stat-high">$68,420.00</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">24h Low</span>
+                        <span class="stat-value" id="stat-low">$65,890.00</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">24h Volume</span>
+                        <span class="stat-value" id="stat-volume">$2.84B</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Market Cap</span>
+                        <span class="stat-value" id="stat-mcap">$1.33T</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart Area -->
+            <div class="chart-section" id="chart-section">
+                <div class="chart-toolbar" id="chart-toolbar">
+                    <div class="timeframes">
+                        <button class="tf-btn" data-tf="1m">1m</button>
+                        <button class="tf-btn" data-tf="5m">5m</button>
+                        <button class="tf-btn" data-tf="15m">15m</button>
+                        <button class="tf-btn" data-tf="1h">1H</button>
+                        <button class="tf-btn active" data-tf="4h">4H</button>
+                        <button class="tf-btn" data-tf="1d">1D</button>
+                        <button class="tf-btn" data-tf="1w">1W</button>
+                    </div>
+                    <div class="chart-types">
+                        <button class="ct-btn active" data-type="candle" title="Candlestick">🕯️</button>
+                        <button class="ct-btn" data-type="line" title="Line">📈</button>
+                        <button class="ct-btn" data-type="area" title="Area">📊</button>
+                    </div>
+                    <div class="chart-indicators">
+                        <button class="ind-btn active" id="ind-ma" title="Moving Average 7">MA7</button>
+                        <button class="ind-btn active" id="ind-boll" title="Bollinger Bands">BOLL</button>
+                        <span style="color: var(--border); margin: 0 4px;">|</span>
+                        <button class="ind-btn active" id="ind-smc-structure" title="Market Structure swing pivots">Structure</button>
+                        <button class="ind-btn active" id="ind-smc-ob" title="Order Blocks">OB</button>
+                        <button class="ind-btn active" id="ind-smc-fvg" title="Fair Value Gaps">FVG</button>
+                        <button class="ind-btn active" id="ind-smc-liq" title="BSL / SSL Liquidity zones">Liquidity</button>
+                        <button class="ind-btn active" id="ind-smc-pd" title="Premium / Discount zones">P/D</button>
+                    </div>
+                    <div style="flex: 1;"></div>
+                    <button class="btn-backtest" id="btn-open-backtest">📊 BACKTEST</button>
+                </div>
+                <canvas id="main-chart" class="main-chart"></canvas>
+                <canvas id="volume-chart" class="volume-chart"></canvas>
+            </div>
+
+            <!-- Trade Form -->
+            <div class="trade-form-section" id="trade-form-section">
+                <div class="trade-tabs">
+                    <button class="trade-tab active" data-side="buy" id="tab-buy">Buy</button>
+                    <button class="trade-tab" data-side="sell" id="tab-sell">Sell</button>
+                </div>
+                <div class="trade-type-tabs">
+                    <button class="type-tab active" data-type="limit">Limit</button>
+                    <button class="type-tab" data-type="market">Market</button>
+                    <button class="type-tab" data-type="stop">Stop-Limit</button>
+                </div>
+                <form class="trade-form" id="trade-form">
+                    <div class="form-group">
+                        <label>Price (USDT)</label>
+                        <div class="input-wrap">
+                            <button class="input-btn minus" id="price-minus">−</button>
+                            <input type="text" id="input-price" value="67,842.50" class="form-input">
+                            <button class="input-btn plus" id="price-plus">+</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Amount (BTC)</label>
+                        <div class="input-wrap">
+                            <button class="input-btn minus" id="amount-minus">−</button>
+                            <input type="text" id="input-amount" value="0.0150" class="form-input">
+                            <button class="input-btn plus" id="amount-plus">+</button>
+                        </div>
+                    </div>
+                    <div class="amount-slider" id="amount-slider">
+                        <div class="slider-track">
+                            <div class="slider-fill" style="width: 25%"></div>
+                            <div class="slider-thumb" style="left: 25%"></div>
+                        </div>
+                        <div class="slider-labels">
+                            <span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Total (USDT)</label>
+                        <input type="text" id="input-total" value="1,017.64" class="form-input" readonly>
+                    </div>
+                    <div class="form-summary">
+                        <div class="summary-row">
+                            <span>Available</span>
+                            <span id="available-balance">12,450.00 USDT</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Fee (0.1%)</span>
+                            <span id="trade-fee">1.02 USDT</span>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-trade buy" id="btn-execute-trade">Buy BTC</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Center Panel: AI Analysis + Trade Setups -->
+        <div class="center-panel">
+            <!-- AI Analysis Panel (Top of center) -->
+            <div class="ai-analysis-panel" id="ai-analysis-panel">
+                <div class="ai-header">
+                    <div class="ai-title">
+                        <span class="ai-icon">🤖</span>
+                        <span>AI Technical Analysis</span>
+                        <span class="ai-tf-badge" id="ai-tf-badge">4H</span>
+                        <span class="ai-pair-badge" id="ai-pair-badge">BTC/USDT</span>
+                    </div>
+                    <div class="ai-bot-controls">
+                        <select id="market-mode-select" class="nav-select" style="background: var(--bg-tertiary); border: 1px solid var(--border); color: var(--text-primary); border-radius: 4px; padding: 4px 8px; font-size: 11px; font-weight: 700; cursor: pointer;">
+                            <option value="spot">SPOT</option>
+                            <option value="futures">FUTURES</option>
+                        </select>
+                        <button class="btn-bot-settings" id="btn-open-bot-settings" title="Bot Settings">⚙️</button>
+                        <label class="bot-toggle">
+                            <input type="checkbox" id="btn-auto-trade">
+                            <span class="bot-slider"></span>
+                            <span class="bot-label">AUTO BOT</span>
+                        </label>
+                        <div class="ai-signal analyzing" id="ai-signal">ANALYZING...</div>
+                    </div>
+                </div>
+                <div class="ai-confidence-bar" id="ai-confidence-bar">
+                    <div class="ai-conf-fill" id="ai-conf-fill" style="width:0%"></div>
+                    <span class="ai-conf-label" id="ai-conf-label">0%</span>
+                </div>
+                <div class="ai-body" id="ai-body">
+                    <div class="ai-verdict" id="ai-verdict">Analyzing market data...</div>
+                    <div class="ai-action" id="ai-action"></div>
+                    <div class="ai-signals-list" id="ai-signals-list"></div>
+                    <div class="ai-indicators-row" id="ai-indicators-row"></div>
+                </div>
+            </div>
+
+            <div class="panel-header">
+                <h2>🎯 High-Probability Trade Setups</h2>
+                <span class="badge-glow">AI Analyzed</span>
+            </div>
+            <div class="trade-setups" id="trade-setups">
+                <!-- Dynamically populated -->
+            </div>
+
+            <!-- Trade History -->
+            <div class="recent-trades-section" id="trade-history-section">
+                <div class="panel-header">
+                    <h2>📜 Trade History</h2>
+                    <button class="btn-icon" id="btn-clear-history" title="Clear History" style="font-size: 12px; padding: 2px 6px;">Clear</button>
+                </div>
+                <div class="trade-stats-grid" id="trade-stats-summary" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 12px;">
+                    <div class="stat-card" style="background: var(--bg-card); border: 1px solid var(--border); padding: 8px 4px; border-radius: 8px; text-align: center;">
+                        <span style="font-size: 9px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Executed</span>
+                        <div id="stat-total-executed" style="font-size: 14px; font-weight: 700; color: var(--blue); margin-top: 4px;">0</div>
+                    </div>
+                    <div class="stat-card" style="background: var(--bg-card); border: 1px solid var(--border); padding: 8px 4px; border-radius: 8px; text-align: center;">
+                        <span style="font-size: 9px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Wins</span>
+                        <div id="stat-total-wins" style="font-size: 14px; font-weight: 700; color: var(--green); margin-top: 4px;">0</div>
+                    </div>
+                    <div class="stat-card" style="background: var(--bg-card); border: 1px solid var(--border); padding: 8px 4px; border-radius: 8px; text-align: center;">
+                        <span style="font-size: 9px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Losses</span>
+                        <div id="stat-total-losses" style="font-size: 14px; font-weight: 700; color: var(--red); margin-top: 4px;">0</div>
+                    </div>
+                    <div class="stat-card" style="background: var(--bg-card); border: 1px solid var(--border); padding: 8px 4px; border-radius: 8px; text-align: center;">
+                        <span style="font-size: 9px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Net PnL</span>
+                        <div id="stat-total-pnl" style="font-size: 14px; font-weight: 700; color: var(--yellow); margin-top: 4px;">$0.00</div>
+                    </div>
+                    <div class="stat-card" style="background: var(--bg-card); border: 1px solid var(--border); padding: 8px 4px; border-radius: 8px; text-align: center;">
+                        <span style="font-size: 9px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Win Rate</span>
+                        <div id="stat-win-rate" style="font-size: 14px; font-weight: 700; color: var(--purple); margin-top: 4px;">0%</div>
+                    </div>
+                </div>
+                <div class="recent-trades-table" id="trade-history-table">
+                    <div class="table-header">
+                        <span>Pair</span>
+                        <span>Outcome</span>
+                        <span>Details</span>
+                    </div>
+                    <div class="table-body" id="trade-history-body">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel: Order Book + Portfolio -->
+        <div class="right-panel">
+            <!-- Order Book -->
+            <div class="order-book" id="order-book">
+                <div class="panel-header">
+                    <h2>📖 Order Book</h2>
+                    <div class="ob-controls">
+                        <button class="ob-btn active" data-view="both" title="Both">⬍</button>
+                        <button class="ob-btn" data-view="bids" title="Bids">▲</button>
+                        <button class="ob-btn" data-view="asks" title="Asks">▼</button>
+                    </div>
+                </div>
+                <div class="ob-header">
+                    <span>Price (USDT)</span>
+                    <span>Amount (BTC)</span>
+                    <span>Total</span>
+                </div>
+                <div class="ob-asks" id="ob-asks">
+                    <!-- Dynamically populated -->
+                </div>
+                <div class="ob-spread" id="ob-spread">
+                    <span class="spread-price">67,842.50</span>
+                    <span class="spread-label">Spread: $2.50 (0.004%)</span>
+                </div>
+                <div class="ob-bids" id="ob-bids">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+
+            <!-- Portfolio Summary -->
+            <div class="portfolio-section" id="portfolio-section">
+                <div class="panel-header">
+                    <h2>💼 Portfolio</h2>
+                    <div>
+                        <button class="btn-icon" id="btn-edit-portfolio" title="Edit Holdings" style="margin-right: 8px;">✏️</button>
+                        <button class="btn-icon" id="btn-refresh-portfolio" title="Refresh">⟳</button>
+                    </div>
+                </div>
+                <div class="portfolio-summary">
+                    <div class="port-total">
+                        <span class="port-label">Total Balance</span>
+                        <span class="port-value" id="port-total-value">$48,672.35</span>
+                        <span class="port-change positive" id="port-total-change">+$2,145.80 (4.61%)</span>
+                    </div>
+                    <div class="port-chart-mini" id="port-chart-mini">
+                        <canvas id="portfolio-mini-chart" width="280" height="60"></canvas>
+                    </div>
+                </div>
+                <div class="portfolio-holdings" id="portfolio-holdings">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Toast Notification Container -->
+    <!-- Backtest Modal -->
+    <div class="modal hidden" id="backtest-modal">
+        <div class="modal-content backtest-content">
+            <div class="modal-header">
+                <h2>📊 Historical Strategy Backtest</h2>
+                <button class="dismiss-btn" id="btn-close-backtest">✕</button>
+            </div>
+            <div class="backtest-config">
+                <div class="config-row">
+                    <span>Sample Size: <b>500 Candles</b></span>
+                    <span>Strategy: <b>AI Smart Setup v2.0</b></span>
+                    <button class="btn-trade buy" id="btn-run-simulation" style="padding: 8px 24px;">START SIMULATION</button>
+                </div>
+            </div>
+            <div class="backtest-results hidden" id="backtest-results">
+                <div class="results-summary">
+                    <div class="res-card">
+                        <span class="res-label">Win Rate</span>
+                        <span class="res-val" id="res-winrate">0%</span>
+                    </div>
+                    <div class="res-card">
+                        <span class="res-label">Net Profit</span>
+                        <span class="res-val" id="res-profit">$0.00</span>
+                    </div>
+                    <div class="res-card">
+                        <span class="res-label">Total Trades</span>
+                        <span class="res-val" id="res-trades">0</span>
+                    </div>
+                </div>
+                <div class="results-table-container">
+                    <table class="results-table">
+                        <thead>
+                            <tr>
+                                <th>TIME</th>
+                                <th>SIGNAL</th>
+                                <th>ENTRY</th>
+                                <th>EXIT</th>
+                                <th>RESULT</th>
+                                <th>PNL</th>
+                            </tr>
+                        </thead>
+                        <tbody id="backtest-table-body">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="backtest-loader hidden" id="backtest-loader">
+                <div class="spinner"></div>
+                <p>Analyzing historical patterns and simulating trades...</p>
+                <div class="progress-container"><div class="progress-bar" id="backtest-progress"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bot Settings Modal -->
+    <div class="modal hidden" id="bot-settings-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🤖 Bot Strategy Settings</h2>
+                <button class="dismiss-btn" id="btn-close-bot-settings">✕</button>
+            </div>
+            <p class="modal-desc">Configure your automated trading risk and targets.</p>
+            
+            <div class="form-group">
+                <label>Total Investment (USDT)</label>
+                <input type="number" id="bot-setting-investment" value="1000" step="10">
+            </div>
+            
+            <div class="form-group" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; padding: 10px; background: var(--bg-secondary); border-radius: 8px; border: 1px solid var(--border-light);">
+                <div>
+                    <label style="margin:0; font-size:13px; color:var(--text-primary);">Simulator Mode</label>
+                    <p style="font-size:10px; color:var(--text-muted); margin:0;">Trade with mock funds (no API keys required)</p>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="bot-setting-simulator" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <div class="form-group">
+                <label>Amount Per Trade (USDT)</label>
+                <input type="number" id="bot-setting-per-trade" value="1" step="0.1">
+            </div>
+            <div class="form-group" id="bot-setting-leverage-wrap" style="display: none;">
+                <label>Futures Leverage (1x - 25x)</label>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <input type="range" id="bot-setting-leverage" min="1" max="25" value="10" style="flex: 1; accent-color: var(--yellow);">
+                    <span id="leverage-val" style="font-family: var(--mono); font-weight: 700; color: var(--yellow); min-width: 30px;">10x</span>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Stop Bot at Profit (+%)</label>
+                <input type="number" id="bot-setting-tp" value="20" step="1">
+            </div>
+            <div class="form-group" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; padding: 10px; background: rgba(255,50,50,0.1); border-radius: 8px; border: 1px solid rgba(255,50,50,0.2);">
+                <div>
+                    <label style="margin:0; font-size:13px; color:var(--red);">Disable Stop Loss</label>
+                    <p style="font-size:10px; color:var(--text-muted); margin:0;">Warning: Bot will never sell at a loss. Highly risky.</p>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="bot-setting-no-sl">
+                    <span class="slider" style="background-color: #666;"></span>
+                </label>
+            </div>
+
+            <div class="form-group">
+                <label>Stop Bot at Loss (-%)</label>
+                <input type="number" id="bot-setting-sl" value="5" step="1">
+            </div>
+            
+            <div class="form-group" style="margin-top: 15px;">
+                <label style="margin-bottom: 8px; display: block;">Active Trading Pairs</label>
+                <div class="bot-pairs-grid" id="bot-setting-pairs">
+                    <label class="bot-pair-check"><input type="checkbox" value="BTCUSDT" class="bot-pair-cb"> BTC/USDT</label>
+                    <label class="bot-pair-check"><input type="checkbox" value="ETHUSDT" class="bot-pair-cb"> ETH/USDT</label>
+                    <label class="bot-pair-check"><input type="checkbox" value="SOLUSDT" class="bot-pair-cb"> SOL/USDT</label>
+                    <label class="bot-pair-check"><input type="checkbox" value="LINKUSDT" class="bot-pair-cb"> LINK/USDT</label>
+                </div>
+            </div>
+            
+            <div class="bot-status-bar" id="bot-session-info">
+                <span>Session PnL: <b id="bot-session-pnl">$0.00 (0%)</b></span>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: 10px;">
+                <button class="btn-trade" id="btn-reset-bot-session" style="flex: 1; background: var(--bg-tertiary);">RESET SESSION</button>
+                <button class="btn-trade buy" id="btn-save-bot-settings" style="flex: 2;">SAVE SETTINGS</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Edit Portfolio Modal -->
+    <div class="modal-overlay hidden" id="edit-portfolio-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>✏️ Edit Portfolio Holdings</h2>
+                <button class="btn-icon dismiss-modal" id="btn-close-portfolio">✕</button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-desc">Enter your current crypto balances to track your live portfolio value.</p>
+                <div class="form-group">
+                    <label>Bitcoin (BTC)</label>
+                    <input type="number" step="0.0001" id="input-hold-btc" placeholder="0.00" />
+                </div>
+                <div class="form-group">
+                    <label>Ethereum (ETH)</label>
+                    <input type="number" step="0.0001" id="input-hold-eth" placeholder="0.00" />
+                </div>
+                <div class="form-group">
+                    <label>Solana (SOL)</label>
+                    <input type="number" step="0.01" id="input-hold-sol" placeholder="0.00" />
+                </div>
+                <div class="form-group">
+                    <label>Tether (USDT)</label>
+                    <input type="number" step="1" id="input-hold-usdt" placeholder="0.00" />
+                </div>
+                <button class="btn-trade buy" id="btn-save-portfolio" style="width: 100%; margin-top: 15px;">Save Holdings</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Disclaimer Banner -->
+    <div class="disclaimer-banner" id="disclaimer-banner">
+        <span>⚠️ <strong>DEMO ONLY</strong> — This is a simulated trading interface with mock data. No real trades are executed. Not financial advice.</span>
+        <button class="dismiss-btn" id="dismiss-disclaimer">✕</button>
+    </div>
+
+    <script src="binance-api.js"></script>
+    <script src="smc-engine.js"></script>
+    <script src="analysis.js"></script>
+    <script src="websocket.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
